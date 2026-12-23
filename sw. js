@@ -1,0 +1,34 @@
+const C = 'luxury-v1';          // HTML badlo to v2, v3... kar do
+const SKIP = ['api.openai.com', 'api.open-meteo.com', 'openweathermap.org'];  // inhe cache mat karo
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(C).then(c => c.addAll(['./'])));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (SKIP.some(h => url.hostname.includes(h))) return;
+
+  e.respondWith(
+    caches.match(req).then(hit => {
+      const net = fetch(req).then(res => {
+        if (res && (res.ok || res.type === 'opaque')) {
+          const copy = res.clone();
+          caches.open(C).then(c => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => hit);
+      return hit || net;
+    })
+  );
+});
