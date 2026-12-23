@@ -134,6 +134,13 @@ input[type=text],input[type=password]{width:100%;margin-top:12px;padding:13px 14
 .foot{text-align:center;color:var(--mut);font-size:12px;padding:4px 0 10px}
 </style>
 </head>
+  <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+  </script>
 <body>
 <div class="wrap">
 
