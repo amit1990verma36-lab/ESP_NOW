@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07090f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>ESP32 Smart Control</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07090f;--line:rgba(255,255,255,.11);--txt:#f4f1ea;--mut:#9ba1b5;
   --acc:#f5c76b;--acc2:#d9902f;--accText:#2a1a00;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
@@ -133,14 +135,16 @@ input[type=text],input[type=password]{width:100%;margin-top:12px;padding:13px 14
   border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--txt);font:inherit}
 .foot{text-align:center;color:var(--mut);font-size:12px;padding:4px 0 10px}
 </style>
-</head>
-  <script>
+<script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(error => {
+      console.error('Offline app setup failed:', error);
+    });
   });
 }
-  </script>
+</script>
+</head>
 <body>
 <div class="wrap">
 
@@ -152,6 +156,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <div class="themes" id="themes"></div>
   </header>
+  <div class="pill" id="networkNotice" role="status" hidden></div>
 
   <!-- CONNECT -->
   <section class="card">
@@ -682,6 +687,14 @@ if(!navigator.bluetooth){
   setStatus('Web Bluetooth nahi hai (Chrome use karo)','bad');
   $('btnConn').disabled=true;
 }
+function updateNetworkNotice(){
+  const notice=$('networkNotice');
+  notice.hidden=navigator.onLine;
+  notice.textContent='Offline mode · Local controls available; AI and weather need internet.';
+}
+window.addEventListener('online',updateNetworkNotice);
+window.addEventListener('offline',updateNetworkNotice);
+updateNetworkNotice();
 </script>
 </body>
 </html>
